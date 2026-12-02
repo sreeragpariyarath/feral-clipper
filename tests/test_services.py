@@ -12,7 +12,8 @@ VOD = "https://www.twitch.tv/videos/2934513082"
 
 
 def test_registry_loads_every_step():
-    assert len(ORDER) == 12 and ORDER[0] == "ingest" and ORDER[-1] == "ready"
+    assert len(ORDER) == 13 and ORDER[0] == "ingest" and ORDER[-1] == "ready"
+    assert ORDER.index("watch") == ORDER.index("transcribe") + 1       # Gemini needs the transcript for clean cuts
     for name in ORDER:
         assert callable(load(name)) and label_of(name)
 
@@ -30,7 +31,7 @@ def test_job_needs_exactly_one_source():
         JobCreate(kind="monitor", url=VOD, path="C:/x.mp4")
 
 
-@pytest.mark.parametrize("kind,steps", [("download", 2), ("monitor", 8), ("render", 12)])
+@pytest.mark.parametrize("kind,steps", [("download", 2), ("monitor", 9), ("render", 13)])
 def test_create_job_writes_steps_in_one_go(session, kind, steps):
     job = jobs.create(session, JobCreate(kind=kind, url=VOD), has_key=True)
     assert job.status == "queued"

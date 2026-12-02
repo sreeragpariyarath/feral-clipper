@@ -47,4 +47,6 @@ def judge_ready() -> bool:
     """True when the judge provider chosen in config.json can run (its key is set, or it is local)."""
     from clipper.ai.providers import available
     from clipper.common import load_config
-    return available(load_config())
+    cfg = load_config()
+    gemini_finds = (cfg.get("finder", "auto") != "local" and key_status()["gemini"] and bool(cfg.get("gemini_model")))
+    return gemini_finds or available(cfg)          # Gemini both finds and checks clips when it is set up

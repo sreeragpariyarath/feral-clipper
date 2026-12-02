@@ -15,7 +15,7 @@
   "encoder": "h264_nvenc",
   "anthropic_model": "claude-haiku-5-5",
   "judge_provider": "claude",
-  "gemini_model": "",
+  "gemini_model": "gemini-3.5-flash",
   "ollama_model": "",
   "campaign_brief": null,
   "twitch_downloader_cli": "TwitchDownloaderCLI",
@@ -27,5 +27,7 @@
   "layout": "punch",
   "vod_limit_rate": "20M",
   "campaign_overlay": null,
-  "campaign_caption": null
+  "campaign_caption": null,
+  "gemini_fallback": "gemini-3.5-flash-lite",
+  "finder": "auto"
 }

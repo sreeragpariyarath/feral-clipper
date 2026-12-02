@@ -71,6 +71,7 @@ class Clip(SQLModel, table=True):
     reasons: str = ""
     judge_source: str = ""
     decision: str = "pending"                   # pending | approved | rejected
+    reject_reason: str = ""                     # why it was rejected: a key of services.learning.REASONS, or ""
     deleted: bool = False                       # moved to clips_trash
     has_video: bool = False
     created_at: datetime = Field(default_factory=now)

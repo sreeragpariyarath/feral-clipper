@@ -3,11 +3,13 @@ import numpy as np
 
 
 from ..context import Ctx
-from ._common import skip
+from ._common import skip, skip_local
 
 
 def candidates(ctx: Ctx) -> dict:
     """Score sliding windows with the sound and picture filters; keep the best, spaced apart."""
+    if (done := skip_local(ctx, "candidate search")) is not None:
+        return done
     if ctx.path("candidates.json").exists():
         return skip(ctx, "candidates")
     from clipper.detect import energy as en

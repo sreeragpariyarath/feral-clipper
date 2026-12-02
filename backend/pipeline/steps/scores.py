@@ -4,13 +4,15 @@ import numpy as np
 from clipper.detect import quality as q
 
 from ..context import Ctx
-from ._common import skip
+from ._common import skip, skip_local
 
 VERSION = 4          # 4 = stream-relative action score; loudness payoff is info only
 
 
 def scores(ctx: Ctx) -> dict:
     """Combine every signal into one score per candidate (see clipper.detect.quality); keep the top N."""
+    if (done := skip_local(ctx, "score sheet")) is not None:
+        return done
     old = ctx.read("scores.json")
     vis = ctx.read("visual.json", {})
     if (old and old.get("version") == VERSION and old.get("top") == ctx.top

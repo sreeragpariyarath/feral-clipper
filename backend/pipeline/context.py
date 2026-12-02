@@ -76,6 +76,15 @@ class Ctx:
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp.replace(self.path(name))          # never leave a half-written file behind
 
+    def learned(self) -> str:
+        """The reviewer's recent approvals and rejections as prompt text ('' when there are none)."""
+        from sqlmodel import Session
+
+        from ..db import engine
+        from ..services.learning import examples_text
+        with Session(engine) as s:
+            return examples_text(s)
+
     def session_meta(self):
         try:
             return json.loads((self.folder / "session.json").read_text(encoding="utf-8"))

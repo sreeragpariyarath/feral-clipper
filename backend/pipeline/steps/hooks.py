@@ -2,11 +2,13 @@
 
 
 from ..context import Ctx
-from ._common import skip, window_words
+from ._common import skip, skip_local, window_words
 
 
 def hooks(ctx: Ctx) -> dict:
     """Hook lines from the transcript and reaction sounds (laughter, screaming) for each candidate."""
+    if (done := skip_local(ctx, "hook search")) is not None:
+        return done
     if ctx.path("hooks.json").exists():
         return skip(ctx, "hooks")
     from clipper.detect import hooks as hk

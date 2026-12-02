@@ -11,7 +11,7 @@ def test_job_lifecycle(client):
     r = client.post("/api/v1/jobs", json={"kind": "monitor", "url": VOD, "top": 5})
     assert r.status_code == 202, r.text
     job = r.json()
-    assert job["status"] == "queued" and len(job["steps"]) == 8
+    assert job["status"] == "queued" and len(job["steps"]) == 9
     assert client.get(f"/api/v1/jobs/{job['id']}").json()["log"] == []
     assert client.post(f"/api/v1/jobs/{job['id']}/retry").status_code == 409
     assert client.post(f"/api/v1/jobs/{job['id']}/cancel").json()["status"] == "cancelled"
