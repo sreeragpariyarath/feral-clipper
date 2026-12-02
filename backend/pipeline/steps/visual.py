@@ -5,13 +5,15 @@ from collections import Counter
 import numpy as np
 
 from ..context import Ctx
-from ._common import FFMPEG_QUIET, skip
+from ._common import FFMPEG_QUIET, skip, skip_local
 
 VERSION = 3          # 3 = adds what each frame shows (for the judge); older visual.json files are redone
 
 
 def visual(ctx: Ctx) -> dict:
     """Six frames per candidate; CLIP gives an action-vs-boring margin and a scene-change number."""
+    if (done := skip_local(ctx, "picture check")) is not None:
+        return done
     old = ctx.read("visual.json")
     if old and old.get("_version") == VERSION:
         return skip(ctx, "visual check")

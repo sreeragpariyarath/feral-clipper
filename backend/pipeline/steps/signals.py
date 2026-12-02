@@ -4,11 +4,13 @@ import numpy as np
 from clipper.common import duration_of, fmt_ts
 
 from ..context import Ctx
-from ._common import skip
+from ._common import skip, skip_local
 
 
 def signals(ctx: Ctx) -> dict:
     """Per-second loudness and picture change for the whole stream."""
+    if (done := skip_local(ctx, "loudness measuring")) is not None:
+        return done
     if ctx.path("signals.npz").exists():
         return skip(ctx, "signals")
     from clipper.detect import energy as en

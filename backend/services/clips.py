@@ -23,7 +23,8 @@ def to_out(c: Clip) -> ClipOut:
     return ClipOut(
         id=c.id, stream_id=c.stream_id, clip_no=c.clip_no, status=c.status, final_score=c.final_score,
         strong=c.strong, title=c.title, caption=c.caption, hook=c.hook, reasons=c.reasons,
-        judge_source=c.judge_source, decision=c.decision, deleted=c.deleted, has_video=c.has_video,
+        judge_source=c.judge_source, decision=c.decision, reject_reason=c.reject_reason or "",
+        deleted=c.deleted, has_video=c.has_video,
         video_url=f"{base}/clip.mp4" if playable else None,
         thumb_url=f"{base}/thumb.jpg" if playable else None, updated_at=c.updated_at)
 
@@ -56,6 +57,10 @@ def by_number(session: Session, stream_id: str, clip_no: str) -> Clip:
 def review(session: Session, clip: Clip, patch: ClipPatch) -> Clip:
     if patch.decision is not None:
         clip.decision = patch.decision
+    if clip.decision != "rejected":
+        clip.reject_reason = ""                 # a reason only makes sense on a rejected clip
+    elif patch.reject_reason is not None:
+        clip.reject_reason = patch.reject_reason
     if patch.title is not None:
         clip.title = patch.title
     if patch.caption is not None:
@@ -65,7 +70,8 @@ def review(session: Session, clip: Clip, patch: ClipPatch) -> Clip:
     folder = folder_of(clip)
     if folder.is_dir():          # keep review.json next to the clip for the command-line tools
         (folder / "review.json").write_text(json.dumps(
-            {"decision": clip.decision, "title": clip.title, "caption": clip.caption},
+            {"decision": clip.decision, "reject_reason": clip.reject_reason, "title": clip.title,
+             "caption": clip.caption},
             indent=2, ensure_ascii=False), encoding="utf-8")
     emit(session, "clip", f"Clip {clip.stream_id}/{clip.clip_no} marked {clip.decision}",
          data={"clip_id": clip.id, "decision": clip.decision}, commit=False)

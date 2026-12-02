@@ -14,7 +14,7 @@ import { Tabs } from "../ui/Tabs";
 type Source = "url" | "file";
 
 const KINDS: { value: JobKind; label: string; help: string }[] = [
-  { value: "render", label: "Full run: find, judge and render clips", help: "All 12 steps. Uses the Claude key." },
+  { value: "render", label: "Full run: find, judge and render clips", help: "All 13 steps. Gemini finds the moments when GEMINI_API_KEY is set, otherwise local signals and the Claude key." },
   { value: "monitor", label: "Find moments only (no Claude, no render)", help: "Steps 1–8: download, transcribe, score sheet." },
   { value: "download", label: "Download only", help: "Video and audio, nothing else." },
 ];

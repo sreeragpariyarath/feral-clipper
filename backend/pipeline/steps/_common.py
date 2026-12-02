@@ -15,6 +15,27 @@ def skip(ctx: Ctx, what: str) -> dict:
     return {"skipped": True}
 
 
+def uses_gemini(ctx: Ctx) -> bool:
+    """True when moments are found by Gemini watching the video (config `finder`: auto | gemini | local).
+    `auto` picks Gemini as soon as GEMINI_API_KEY and gemini_model are set; otherwise the local signals run."""
+    import os
+    mode = ctx.cfg.get("finder", "auto")
+    if mode == "local":
+        return False
+    ready = bool(os.environ.get("GEMINI_API_KEY", "").strip()) and bool(ctx.cfg.get("gemini_model"))
+    if mode == "gemini" and not ready:
+        raise RuntimeError("finder is 'gemini' but GEMINI_API_KEY or gemini_model is missing")
+    return ready
+
+
+def skip_local(ctx: Ctx, what: str) -> dict | None:
+    """Local-signal steps do nothing when Gemini finds the moments; returns the skip result then, else None."""
+    if uses_gemini(ctx):
+        ctx.report(100, f"{what} not needed, Gemini finds the moments", force=True)
+        return {"skipped": True, "reason": "gemini"}
+    return None
+
+
 def window_words(words: list[dict], start: float, end: float) -> list[dict]:
     """Words inside [start, end], with times relative to start."""
     return [{"w": w["w"], "s": round(w["s"] - start, 2), "e": round(w["e"] - start, 2)}

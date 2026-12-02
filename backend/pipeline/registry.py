@@ -10,6 +10,7 @@ _LABELS: dict[str, str] = {
     "ingest": "Download or open the video",
     "audio": "Get the audio",
     "transcribe": "Transcribe the stream",
+    "watch": "Gemini watches the stream",
     "signals": "Measure loudness and picture",
     "candidates": "Find candidate moments",
     "hooks": "Find hooks and reactions",

@@ -4,6 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Decision = Literal["pending", "approved", "rejected"]
+RejectReason = Literal["", "story", "boring", "hook", "cut", "audio", "other"]    # keys of learning.REASONS
 
 
 class ClipOut(BaseModel):
@@ -19,6 +20,7 @@ class ClipOut(BaseModel):
     reasons: str
     judge_source: str
     decision: Decision
+    reject_reason: RejectReason = ""
     deleted: bool
     has_video: bool
     video_url: str | None
@@ -28,6 +30,7 @@ class ClipOut(BaseModel):
 
 class ClipPatch(BaseModel):
     decision: Decision | None = None
+    reject_reason: RejectReason | None = None
     title: str | None = Field(default=None, max_length=200)
     caption: str | None = Field(default=None, max_length=2200)
 

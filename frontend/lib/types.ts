@@ -41,12 +41,24 @@ export type Clip = {
   reasons: string;
   judge_source: string;
   decision: Decision;
+  reject_reason: RejectReason;
   deleted: boolean;
   has_video: boolean;
   video_url: string | null;
   thumb_url: string | null;
   updated_at: string;
 };
+
+/** Why a clip was rejected; the AI reads these to pick better clips next time (see backend services/learning.py). */
+export type RejectReason = "" | "story" | "boring" | "hook" | "cut" | "audio" | "other";
+export const REJECT_REASONS: { value: Exclude<RejectReason, "">; label: string }[] = [
+  { value: "story", label: "Story scene" },
+  { value: "boring", label: "Nothing happens" },
+  { value: "hook", label: "Hook doesn't match" },
+  { value: "cut", label: "Bad start or end" },
+  { value: "audio", label: "Bad audio" },
+  { value: "other", label: "Other" },
+];
 
 export type Word = { w: string; s: number; e: number };
 
@@ -82,7 +94,7 @@ export type ClipDetail = {
   strip_url: string | null;
 };
 
-export type ClipPatch = Partial<Pick<Clip, "decision" | "title" | "caption">>;
+export type ClipPatch = Partial<Pick<Clip, "decision" | "reject_reason" | "title" | "caption">>;
 
 export type Step = {
   idx: number;

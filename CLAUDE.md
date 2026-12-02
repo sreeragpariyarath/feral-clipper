@@ -42,6 +42,8 @@ Two independent moment finders feed that pipeline:
 
 Clip ID ranges encode origin: chat `001+`, scan `501+`, merged `701+`, manual `801+`.
 
+App pipeline (`backend/pipeline/steps/`, 13 steps): when `GEMINI_API_KEY` and `gemini_model` are set (config `finder`: `auto` | `gemini` | `local`), the `watch` step has Gemini watch the whole stream in 15-minute proxy chunks (`clipper/ai/gemini_video.py`, pure helpers in `clipper/detect/moments.py`), the local-signal steps (`signals`..`scores`) skip, and the `judge` step has Gemini watch each cut clip (`clipper/ai/clip_check.py`) before it renders. Without the key the old local signals + Claude text judge run unchanged. Clip IDs `1001+` come from `watch`. Approve/reject decisions (and reject reasons) are fed back into both prompts (`backend/services/learning.py`).
+
 Session layout: `data/<channel>/<session>/` (live) or `data/vod/<id>/` containing `chat.jsonl`, `candidates.json(l)`, `scan/`, and `clips/NNN/{clip.mp4, judge.json, transcript.json, prompt.txt, status.json}`. Clips with final score < 0.55 or flagged by the judge are marked skipped but kept; `--force` overrides. Finished clips are copied to `READY_TO_POST/` (`tools\rerender_ready.py` re-renders them).
 
 ## Config

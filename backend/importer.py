@@ -96,6 +96,7 @@ def sync_clips(session: Session, stream_id: str, commit: bool = True) -> int:
             row.reasons = judge.get("reasons") or ""
             row.judge_source = judge.get("source") or ""
             row.decision = review.get("decision") or row.decision or "pending"
+            row.reject_reason = (review.get("reject_reason") or row.reject_reason or "") if row.decision == "rejected" else ""
             row.has_video = (clip_dir / "clip.mp4").exists()
             row.deleted = deleted
             row.updated_at = now()

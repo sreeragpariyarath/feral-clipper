@@ -20,7 +20,7 @@ FINISHED = frozenset({"done", "failed", "cancelled"})
 def step_plans() -> dict[str, list[tuple[str, str]]]:
     """Which steps each kind of job runs, with the label shown in the UI."""
     from ..pipeline.registry import ORDER, label_of
-    pick = {"download": ORDER[:2], "monitor": ORDER[:8], "render": ORDER}
+    pick = {"download": ORDER[:2], "monitor": ORDER[:ORDER.index("scores") + 1], "render": ORDER}
     return {kind: [(name, label_of(name)) for name in names] for kind, names in pick.items()}
 
 
